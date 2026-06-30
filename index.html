@@ -1,0 +1,2165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generador de Tasación — REMAX CREA</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap');
+
+  :root {
+    --navy: #0e2a5c;
+    --navy-mid: #1a3c6e;
+    --navy-light: #2a5298;
+    --accent: #e8a020;
+    --accent-light: #fef3dc;
+    --surface: #f7f9fc;
+    --border: #dde3ee;
+    --text: #1a1f2e;
+    --muted: #6b7590;
+    --white: #ffffff;
+    --green: #1a7f4e;
+    --green-light: #e6f5ee;
+    --red: #c0392b;
+    --red-light: #fdecea;
+    --radius: 10px;
+    --shadow: 0 2px 12px rgba(14,42,92,.08);
+    --shadow-lg: 0 8px 32px rgba(14,42,92,.14);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--surface);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--navy);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 16px rgba(0,0,0,.25);
+  }
+  .header-brand { display: flex; align-items: center; gap: 14px; }
+  .header-logo {
+    width: 42px; height: 42px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px; color: var(--navy); font-weight: 700;
+  }
+  .header-title { color: var(--white); }
+  .header-title strong { display: block; font-size: 16px; font-weight: 700; letter-spacing: .3px; }
+  .header-title span { font-size: 11px; color: rgba(255,255,255,.6); font-weight: 400; }
+
+  .header-actions { display: flex; gap: 10px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 9px 18px;
+    border-radius: 7px;
+    font-size: 13px; font-weight: 600;
+    cursor: pointer; border: none; transition: all .18s;
+    font-family: 'Inter', sans-serif;
+  }
+  .btn-primary { background: var(--accent); color: var(--navy); }
+  .btn-primary:hover { background: #d4911a; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(232,160,32,.35); }
+  .btn-outline { background: transparent; color: var(--white); border: 1.5px solid rgba(255,255,255,.35); }
+  .btn-outline:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.6); }
+  .btn-ghost { background: var(--surface); color: var(--navy-mid); border: 1.5px solid var(--border); }
+  .btn-ghost:hover { background: var(--border); }
+  .btn-danger { background: var(--red-light); color: var(--red); border: 1.5px solid #f5c6c0; }
+  .btn-danger:hover { background: #f9d5d1; }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+  .btn-icon { padding: 7px 10px; }
+
+  /* ── TABS ── */
+  .tabs-bar {
+    background: var(--white);
+    border-bottom: 1.5px solid var(--border);
+    display: flex;
+    padding: 0 32px;
+    gap: 2px;
+  }
+  .tab-btn {
+    padding: 14px 20px;
+    font-size: 13px; font-weight: 500;
+    color: var(--muted);
+    background: none; border: none;
+    cursor: pointer;
+    border-bottom: 2.5px solid transparent;
+    margin-bottom: -1.5px;
+    transition: all .15s;
+    display: flex; align-items: center; gap: 7px;
+    font-family: 'Inter', sans-serif;
+  }
+  .tab-btn.active { color: var(--navy-mid); border-bottom-color: var(--navy-mid); font-weight: 600; }
+  .tab-btn:hover:not(.active) { color: var(--text); background: var(--surface); }
+  .tab-badge {
+    background: var(--navy-light); color: white;
+    font-size: 10px; font-weight: 700;
+    padding: 2px 6px; border-radius: 20px;
+  }
+
+  /* ── MAIN LAYOUT ── */
+  main { max-width: 1100px; margin: 0 auto; padding: 28px 24px 60px; }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── SECTION CARD ── */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 1.5px solid var(--border);
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 16px 22px;
+    background: var(--navy);
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px;
+  }
+  .card-header-left { display: flex; align-items: center; gap: 10px; }
+  .card-header-icon {
+    width: 32px; height: 32px;
+    background: rgba(255,255,255,.12);
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .card-header h2 {
+    font-size: 14px; font-weight: 600; color: white;
+    letter-spacing: .2px;
+  }
+  .card-header p { font-size: 11px; color: rgba(255,255,255,.55); margin-top: 1px; }
+  .card-body { padding: 22px; }
+
+  /* ── FORM ELEMENTS ── */
+  .form-grid { display: grid; gap: 16px; }
+  .form-grid-2 { grid-template-columns: 1fr 1fr; }
+  .form-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .form-grid-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group label {
+    font-size: 11.5px; font-weight: 600; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .5px;
+  }
+  .form-group label .required { color: var(--accent); }
+
+  input[type=text], input[type=number], input[type=url], input[type=date],
+  textarea, select {
+    padding: 9px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    font-size: 13.5px;
+    font-family: 'Inter', sans-serif;
+    color: var(--text);
+    background: var(--white);
+    transition: border-color .15s, box-shadow .15s;
+    width: 100%;
+  }
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--navy-light);
+    box-shadow: 0 0 0 3px rgba(42,82,152,.12);
+  }
+  textarea { resize: vertical; min-height: 64px; }
+  input[type=url] { font-size: 12px; color: #1155cc; }
+
+  .input-prefix-wrap { position: relative; display: flex; align-items: center; }
+  .input-prefix {
+    position: absolute; left: 11px;
+    font-size: 13px; font-weight: 600; color: var(--muted);
+    pointer-events: none;
+  }
+  .input-prefix-wrap input { padding-left: 28px; }
+
+  .field-hint { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* ── COMPARABLE CARD ── */
+  .comparable-item {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 14px;
+    overflow: hidden;
+    transition: box-shadow .15s;
+  }
+  .comparable-item:hover { box-shadow: var(--shadow); }
+
+  .comparable-header {
+    background: var(--surface);
+    padding: 11px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1.5px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+  .comparable-header:hover { background: #eff2f8; }
+  .comparable-num {
+    width: 26px; height: 26px;
+    background: var(--navy-mid);
+    color: white; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .comparable-title { font-size: 13px; font-weight: 600; color: var(--navy); flex: 1; margin: 0 10px; }
+  .comparable-subtitle { font-size: 11.5px; color: var(--muted); font-weight: 400; }
+  .comparable-actions { display: flex; gap: 6px; align-items: center; }
+  .chevron { font-size: 12px; color: var(--muted); transition: transform .2s; }
+  .comparable-item.collapsed .chevron { transform: rotate(-90deg); }
+
+  .comparable-body { padding: 18px 16px; }
+  .comparable-item.collapsed .comparable-body { display: none; }
+
+  /* ── CATASTRAL GRID ── */
+  .catastral-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+  /* ── SUPERFICIES ── */
+  .sup-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+  /* ── SUMMARY PREVIEW ── */
+  .summary-box {
+    background: var(--navy);
+    color: white;
+    border-radius: var(--radius);
+    padding: 22px 26px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .summary-stat { text-align: center; }
+  .summary-stat .val { font-size: 26px; font-family: 'DM Serif Display', serif; color: var(--accent); }
+  .summary-stat .lbl { font-size: 11px; color: rgba(255,255,255,.55); margin-top: 2px; }
+  .summary-divider { width: 1px; height: 50px; background: rgba(255,255,255,.15); }
+
+  /* ── TABLE ── */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .data-table th {
+    background: var(--navy);
+    color: white;
+    padding: 9px 12px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .3px;
+    text-transform: uppercase;
+  }
+  .data-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  .data-table tr:nth-child(even) td { background: #f7f9fc; }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .data-table .link-cell { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .data-table a { color: #1155cc; font-size: 11.5px; }
+  .total-row td { background: var(--accent-light) !important; font-weight: 700; color: var(--navy); }
+
+  /* ── VALOR FINAL ── */
+  .valor-final-box {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    text-align: center;
+    margin: 20px 0;
+  }
+  .valor-final-box .usd-label { font-size: 13px; color: rgba(255,255,255,.65); text-transform: uppercase; letter-spacing: 1px; }
+  .valor-final-box .usd-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 48px; color: var(--accent);
+    line-height: 1.1; margin: 8px 0 4px;
+  }
+  .valor-final-box .usd-words { font-size: 14px; color: rgba(255,255,255,.8); font-weight: 500; }
+
+  /* ── ADD BUTTON ROW ── */
+  .add-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 16px;
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 13px; font-weight: 500;
+    transition: all .15s;
+    background: none; width: 100%;
+    font-family: 'Inter', sans-serif;
+  }
+  .add-row:hover { border-color: var(--navy-light); color: var(--navy-mid); background: #f0f4ff; }
+  .add-row .plus { font-size: 18px; line-height: 1; }
+
+  /* ── SECTION DIVIDER ── */
+  .section-label {
+    font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--muted);
+    display: flex; align-items: center; gap: 10px;
+    margin: 20px 0 12px;
+  }
+  .section-label::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  /* ── PRINT / PDF PREVIEW ── */
+  #pdf-preview {
+    background: white;
+    max-width: 794px;
+    margin: 0 auto;
+    box-shadow: var(--shadow-lg);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .pdf-header {
+    background: var(--navy);
+    padding: 14px 28px 12px;
+    color: white;
+  }
+  .pdf-brand { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--accent); letter-spacing: 2px; }
+  .pdf-doc-title { font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; margin-top: 1px; opacity: .85; }
+  .pdf-subtitle { font-size: 9px; opacity: .5; margin-top: 2px; }
+  .pdf-header-meta {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-top: 10px; padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,.15);
+    font-size: 10px;
+  }
+  .pdf-header-meta .ref { font-size: 10px; opacity: .8; max-width: 75%; line-height: 1.4; }
+  .pdf-header-meta .date { font-size: 10px; opacity: .7; text-align: right; white-space: nowrap; }
+
+  .pdf-body { padding: 14px 28px 18px; word-wrap: break-word; overflow-wrap: break-word; }
+
+  .pdf-section { margin-bottom: 10px; page-break-inside: avoid; }
+  .pdf-section-title {
+    font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px;
+    color: var(--navy-mid);
+    border-bottom: 1.5px solid var(--navy-mid);
+    padding-bottom: 3px; margin-bottom: 6px;
+  }
+
+  .pdf-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; font-size: 11px; }
+  .pdf-kv { display: flex; gap: 6px; }
+  .pdf-kv .k { color: var(--muted); min-width: 120px; font-size: 10px; }
+  .pdf-kv .v { font-weight: 600; word-wrap: break-word; overflow-wrap: break-word; }
+
+  .pdf-sup-row { display: flex; gap: 0; border: 1px solid var(--border); border-radius: 5px; overflow: hidden; margin-top: 3px; }
+  .pdf-sup-cell { flex: 1; text-align: center; padding: 6px 4px; border-right: 1px solid var(--border); }
+  .pdf-sup-cell:last-child { border-right: none; }
+  .pdf-sup-cell .sc-lbl { font-size: 8px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); font-weight: 600; }
+  .pdf-sup-cell .sc-val { font-size: 15px; font-weight: 700; color: var(--navy); margin-top: 1px; font-family: 'DM Serif Display', serif; }
+  .pdf-sup-cell .sc-unit { font-size: 8px; color: var(--muted); }
+
+  .pdf-cat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 3px; }
+  .pdf-cat-cell { text-align: center; padding: 5px; background: var(--surface); border-radius: 5px; }
+  .pdf-cat-cell .cc-lbl { font-size: 8px; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .pdf-cat-cell .cc-val { font-size: 13px; font-weight: 700; color: var(--navy); margin-top: 1px; }
+
+  .pdf-table { width: 100%; border-collapse: collapse; font-size: 9px; margin-top: 3px; }
+  .pdf-table th { background: var(--navy); color: white; padding: 5px 6px; text-align: center; font-size: 7.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .3px; }
+  .pdf-table th:first-child { text-align: left; }
+  .pdf-table td { padding: 4px 6px; border-bottom: 1px solid var(--border); text-align: center; font-size: 8.5px; }
+  .pdf-table td:first-child { text-align: left; font-size: 8px; color: #1155cc; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pdf-table tr:nth-child(even) td { background: #f7f9fc; }
+  .pdf-table .pdf-total-row td { background: var(--accent-light) !important; font-weight: 700; color: var(--navy); }
+  .pdf-table .pdf-eval-row td { background: #e8f0fe !important; font-weight: 700; }
+  .pdf-table .pdf-deval-row td { background: #fff3e0 !important; font-weight: 700; color: #b45309; }
+
+  .pdf-criteria { font-size: 10px; line-height: 1.5; color: var(--text); }
+  .pdf-criteria li { margin-left: 14px; margin-bottom: 1px; }
+
+  .pdf-valor-box {
+    background: var(--navy);
+    color: white;
+    border-radius: 6px;
+    padding: 12px 20px;
+    text-align: center;
+    margin: 8px 0 6px;
+  }
+  .pdf-valor-box .pv-label { font-size: 8px; text-transform: uppercase; letter-spacing: 1.5px; opacity: .6; }
+  .pdf-valor-box .pv-amount { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--accent); margin: 4px 0 3px; line-height: 1; }
+  .pdf-valor-box .pv-words { font-size: 11px; font-weight: 500; opacity: .85; }
+
+  .pdf-signature { margin-top: 14px; display: flex; justify-content: space-between; align-items: flex-end; }
+  .pdf-sign-left p { font-size: 10px; margin-bottom: 2px; }
+  .pdf-sign-left .sign-name { font-weight: 700; font-size: 11px; color: var(--navy); }
+  .pdf-sign-left .sign-mat { font-size: 9px; color: var(--muted); }
+  .pdf-disclaimer {
+    margin-top: 12px; padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 7.5px; color: var(--muted); line-height: 1.5;
+  }
+
+  /* ── ASSIST PANEL ── */
+  .assist-panel {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .assist-panel-tabs { display: flex; border-bottom: 1.5px solid var(--border); background: var(--surface); }
+  .assist-tab {
+    padding: 8px 14px; font-size: 12px; font-weight: 500;
+    color: var(--muted); cursor: pointer; border: none;
+    background: none; font-family: 'Inter',sans-serif;
+    border-bottom: 2px solid transparent; margin-bottom: -1.5px;
+    transition: all .14s;
+  }
+  .assist-tab.active { color: var(--navy-mid); border-bottom-color: var(--navy-mid); font-weight: 600; background: white; }
+  .assist-tab:hover:not(.active) { color: var(--text); background: #eff2f8; }
+  .assist-content { padding: 14px; min-height: 140px; }
+  .assist-links { display: flex; flex-direction: column; gap: 8px; }
+  .assist-link-btn {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px;
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 7px; cursor: pointer; text-decoration: none;
+    color: var(--text); font-size: 12.5px; font-weight: 500;
+    transition: all .14s;
+  }
+  .assist-link-btn:hover { background: #e8f0fe; border-color: var(--navy-light); color: var(--navy); }
+  .assist-link-btn .ico { font-size: 18px; flex-shrink: 0; }
+  .assist-link-btn .lbl strong { display: block; font-size: 12.5px; }
+  .assist-link-btn .lbl span { font-size: 11px; color: var(--muted); }
+
+  /* ── MAP IMAGE ── */
+  #map-img-wrap { position: relative; border-radius: 8px; overflow: hidden; background: #e8ecf4; }
+  #map-img-wrap img { width: 100%; display: block; border-radius: 8px; }
+  #map-img-wrap .map-overlay {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(transparent, rgba(14,42,92,.75));
+    padding: 10px 14px 8px;
+    display: flex; align-items: flex-end; justify-content: space-between;
+  }
+  #map-img-wrap .map-addr { color: white; font-size: 11px; font-weight: 500; }
+  #map-img-wrap .map-ext { color: rgba(255,255,255,.8); font-size: 10px; text-decoration: none; }
+  #map-img-wrap .map-ext:hover { color: white; }
+  #map-placeholder { text-align:center; padding:40px 20px; color:var(--muted); font-size:13px; }
+
+  /* ── SEARCH AUTOCOMPLETE ── */
+  .search-bar { display: flex; gap: 8px; margin-bottom: 12px; align-items: center; }
+  .search-bar input {
+    flex: 1; padding: 9px 13px;
+    border: 1.5px solid var(--border); border-radius: 7px;
+    font-size: 13px; font-family: 'Inter',sans-serif;
+    color: var(--text);
+  }
+  .search-bar input:focus { outline: none; border-color: var(--navy-light); box-shadow: 0 0 0 3px rgba(42,82,152,.1); }
+  .search-bar .btn-search {
+    padding: 9px 16px; background: var(--navy-mid); color: white;
+    border: none; border-radius: 7px; font-size: 13px; font-weight: 600;
+    cursor: pointer; font-family: 'Inter',sans-serif; white-space: nowrap;
+    transition: background .15s;
+  }
+  .search-bar .btn-search:hover { background: var(--navy); }
+  .search-bar .btn-search:disabled { opacity: .5; cursor: not-allowed; }
+
+  .geocode-results { display: flex; flex-direction: column; gap: 6px; }
+  .geocode-result {
+    padding: 10px 14px; background: var(--surface);
+    border: 1.5px solid var(--border); border-radius: 7px;
+    cursor: pointer; transition: all .14s;
+  }
+  .geocode-result:hover { background: #e8f0fe; border-color: var(--navy-light); }
+  .geocode-result .gr-main { font-size: 12.5px; font-weight: 600; color: var(--navy); }
+  .geocode-result .gr-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .geocode-result .gr-badge {
+    display: inline-flex; gap: 6px; flex-wrap: wrap; margin-top: 6px;
+  }
+  .geocode-result .gr-badge span {
+    background: #e8f0fe; color: var(--navy-mid);
+    font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 20px;
+  }
+  .geocode-msg { font-size: 12px; color: var(--muted); text-align: center; padding: 20px; }
+
+  /* ── ALERTS ── */
+  .alert { padding: 12px 16px; border-radius: 7px; font-size: 13px; margin-bottom: 16px; display: flex; gap: 10px; align-items: flex-start; }
+  .alert-info { background: #e8f0fe; color: #1a3c6e; border: 1px solid #c5d5f5; }
+  .alert-success { background: var(--green-light); color: var(--green); border: 1px solid #b2dfc8; }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed; bottom: 28px; right: 28px;
+    background: var(--navy);
+    color: white; padding: 12px 20px;
+    border-radius: 8px; font-size: 13px;
+    box-shadow: var(--shadow-lg);
+    transform: translateY(80px); opacity: 0;
+    transition: all .25s; pointer-events: none; z-index: 999;
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ── PRINT ── */
+  @media print {
+    header, .tabs-bar, #tab-form, .header-actions, .btn,
+    .alert, #print-bar { display: none !important; }
+    body { background: white; -webkit-print-color-adjust: exact; print-color-adjust: exact; color-adjust: exact; }
+    main { padding: 0; max-width: 100%; }
+    .tab-panel { display: none !important; }
+    #tab-preview { display: block !important; }
+    #pdf-preview { box-shadow: none; max-width: 100%; -webkit-print-color-adjust: exact; print-color-adjust: exact; color-adjust: exact; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
+  }
+
+  @media (max-width: 700px) {
+    .form-grid-2, .form-grid-3, .form-grid-4, .catastral-grid, .sup-grid { grid-template-columns: 1fr; }
+    main { padding: 16px 12px 48px; }
+    header { padding: 14px 16px; }
+    .tabs-bar { padding: 0 12px; }
+    .tab-btn { padding: 12px 12px; font-size: 12px; }
+    .summary-box { flex-direction: column; text-align: center; }
+    .summary-divider { width: 80%; height: 1px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-brand">
+    <div class="header-logo">R</div>
+    <div class="header-title">
+      <strong>REMAX CREA</strong>
+      <span>Generador de Tasaciones</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-outline" onclick="loadExample()">📂 Cargar ejemplo</button>
+    <button class="btn btn-outline" onclick="saveData()">💾 Guardar</button>
+    <button class="btn btn-outline" onclick="exportData()">📤 Exportar datos</button>
+    <button class="btn btn-outline" onclick="document.getElementById('import-input').click()">📥 Importar datos</button>
+    <button class="btn btn-outline" onclick="saveToHistory()">💾 Guardar en historial</button>
+    <button class="btn btn-primary" onclick="showPreview()">👁 Vista previa &amp; PDF</button>
+    <input type="file" id="import-input" accept=".tasacion.json" style="display:none" onchange="importData(event)">
+  </div>
+</header>
+
+<div class="tabs-bar">
+  <button class="tab-btn active" onclick="switchTab('form')" id="tab-btn-form">
+    ✏️ Editar datos
+  </button>
+  <button class="tab-btn" onclick="switchTab('preview')" id="tab-btn-preview">
+    📄 Vista previa &amp; PDF
+  </button>
+  <button class="tab-btn" onclick="switchTab('historial')" id="tab-btn-historial">
+    📋 Historial <span class="tab-badge" id="historial-badge">0</span>
+  </button>
+</div>
+
+<main>
+
+<!-- ════════════════════════════ TAB: FORM ════════════════════════════ -->
+<div class="tab-panel active" id="tab-form">
+
+  <!-- DATOS DEL CLIENTE -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <div class="card-header-icon">👤</div>
+        <div>
+          <h2>Datos del cliente</h2>
+          <p>Destinatario del informe</p>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="form-grid form-grid-3">
+        <div class="form-group">
+          <label>Nombre del cliente <span class="required">*</span></label>
+          <input type="text" id="cliente_nombre" placeholder="Ej: Jorge Bernal">
+        </div>
+        <div class="form-group">
+          <label>Fecha del informe <span class="required">*</span></label>
+          <input type="text" id="fecha_informe" placeholder="Ej: 25 de Junio de 2026">
+        </div>
+        <div class="form-group">
+          <label>Corredor inmobiliario</label>
+          <input type="text" id="corredor_nombre" placeholder="Ej: René Alejandro Vera">
+        </div>
+        <div class="form-group">
+          <label>Matrícula CMCPSI</label>
+          <input type="text" id="mat_cmcpsi" placeholder="Ej: 5848">
+        </div>
+        <div class="form-group">
+          <label>Matrícula CUCICBA</label>
+          <input type="text" id="mat_cucicba" placeholder="Ej: 6778">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DATOS DEL INMUEBLE -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <div class="card-header-icon">🏠</div>
+        <div>
+          <h2>Datos del inmueble</h2>
+          <p>Ubicación, superficies y catastro</p>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+
+      <div class="section-label">Ubicación</div>
+
+      <!-- BUSCADOR DE DIRECCIÓN -->
+      <div style="margin-bottom:14px;">
+        <div class="search-bar">
+          <input type="text" id="geo-input" placeholder="Escribí la dirección completa para buscar y autocompletar... Ej: Suipacha 2918 Villa Bonich San Martín"
+            onkeydown="if(event.key==='Enter') geocodeSearch()">
+          <button class="btn-search" id="btn-geo" onclick="geocodeSearch()">🔍 Buscar y autocompletar</button>
+        </div>
+        <div id="geocode-results-wrap"></div>
+      </div>
+
+      <div class="form-grid form-grid-2">
+        <div class="form-group">
+          <label>Calle y número <span class="required">*</span></label>
+          <input type="text" id="inmueble_calle" placeholder="Ej: Suipacha 2918" oninput="updateAssist()">
+        </div>
+        <div class="form-group">
+          <label>Barrio / Localidad <span class="required">*</span></label>
+          <input type="text" id="inmueble_barrio" placeholder="Ej: Villa Bonich" oninput="updateAssist()">
+        </div>
+        <div class="form-group">
+          <label>Partido / Ciudad</label>
+          <input type="text" id="inmueble_partido" placeholder="Ej: San Martín" oninput="updateAssist()">
+        </div>
+        <div class="form-group">
+          <label>Provincia</label>
+          <input type="text" id="inmueble_provincia" placeholder="Ej: Buenos Aires" oninput="updateAssist()">
+        </div>
+        <div class="form-group" style="grid-column: 1/-1;">
+          <label>Descripción del entorno</label>
+          <textarea id="inmueble_entorno" placeholder="Ej: En la zona predominan los comercios minoristas y servicios comerciales. Hay transporte de corta distancia."></textarea>
+        </div>
+      </div>
+
+      <!-- PANEL DE ASISTENCIA -->
+      <div class="assist-panel">
+        <div class="assist-panel-tabs">
+          <button class="assist-tab active" onclick="showAssist('mapa')">🗺 Mapa</button>
+          <button class="assist-tab" onclick="showAssist('buscar')">📊 Info del mercado</button>
+          <button class="assist-tab" onclick="showAssist('catastro')">📋 Catastro / ARBA</button>
+        </div>
+
+        <div class="assist-content" id="assist-mapa">
+          <div id="map-placeholder">
+            <div style="font-size:28px; margin-bottom:8px;">🗺</div>
+            Buscá la dirección arriba para ver el mapa
+          </div>
+          <div id="leaflet-map" style="display:none; height:260px; border-radius:8px; overflow:hidden; position:relative; z-index:0;"></div>
+          <div id="map-note" style="display:none; font-size:10px; color:var(--muted); margin-top:6px; text-align:center; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <span>🖼 Esta imagen se incluirá en el PDF</span>
+            <a id="map-ext-link" href="#" target="_blank" style="font-size:11px; color:#1155cc;">Ver en Google Maps ↗</a>
+          </div>
+        </div>
+
+        <div class="assist-content" id="assist-buscar" style="display:none;">
+          <div class="assist-links" id="search-links">
+            <div class="geocode-msg">Completá la dirección para ver links del mercado</div>
+          </div>
+        </div>
+
+        <div class="assist-content" id="assist-catastro" style="display:none;">
+          <div class="assist-links" id="catastro-links">
+            <div class="geocode-msg">Cargá los datos para ver accesos a catastro</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-label">Superficies (m²)</div>
+      <div class="sup-grid">
+        <div class="form-group">
+          <label>Sup. Cubierta <span class="required">*</span></label>
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">m²</span>
+            <input type="number" id="sup_cubierta" placeholder="56" min="0" step="0.5">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Sup. Semicubierta</label>
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">m²</span>
+            <input type="number" id="sup_semi" placeholder="1" min="0" step="0.5">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Sup. Terreno Total <span class="required">*</span></label>
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">m²</span>
+            <input type="number" id="sup_terreno" placeholder="167" min="0" step="0.5">
+          </div>
+        </div>
+      </div>
+
+      <div class="section-label">Nomenclatura catastral</div>
+      <div class="catastral-grid">
+        <div class="form-group">
+          <label>Circ.</label>
+          <input type="text" id="cat_circ" placeholder="Ej: 3">
+        </div>
+        <div class="form-group">
+          <label>Sección</label>
+          <input type="text" id="cat_sec" placeholder="Ej: Q">
+        </div>
+        <div class="form-group">
+          <label>Manzana</label>
+          <input type="text" id="cat_manz" placeholder="Ej: 70">
+        </div>
+        <div class="form-group">
+          <label>Parcela</label>
+          <input type="text" id="cat_parc" placeholder="Ej: 1">
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TEXTOS DEL INFORME -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <div class="card-header-icon">📝</div>
+        <div>
+          <h2>Textos del informe</h2>
+          <p>Párrafos narrativos que acompañan los datos</p>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+
+      <div class="section-label">Carta de presentación</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Párrafo de apertura</label>
+          <textarea id="txt_apertura" rows="3" placeholder="Nos dirigimos a Ud. a efectos de proporcionarle por éste medio la tasación del inmueble de referencia..."></textarea>
+          <span class="field-hint">Aparece justo después del encabezado, antes de la ubicación.</span>
+        </div>
+      </div>
+
+      <div class="section-label">Análisis de la zona</div>
+      <div class="form-grid form-grid-2">
+        <div class="form-group">
+          <label>Características del barrio</label>
+          <textarea id="txt_zona_caracteristicas" rows="3" placeholder="Barrio residencial consolidado, con buena infraestructura de servicios..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Accesibilidad y transporte</label>
+          <textarea id="txt_zona_transporte" rows="3" placeholder="Cuenta con acceso a múltiples líneas de colectivo, proximidad a Ruta 8..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Comercios y servicios cercanos</label>
+          <textarea id="txt_zona_comercios" rows="2" placeholder="A pocas cuadras se encuentran supermercados, bancos, colegios..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Tendencia del mercado en la zona</label>
+          <textarea id="txt_zona_mercado" rows="2" placeholder="El mercado inmobiliario en la zona muestra una demanda sostenida..."></textarea>
+        </div>
+      </div>
+
+      <div class="section-label">Descripción del inmueble</div>
+      <div class="form-grid form-grid-2">
+        <div class="form-group">
+          <label>Descripción general de la propiedad</label>
+          <textarea id="txt_inmueble_descripcion" rows="4" placeholder="La propiedad consta de planta baja, con living-comedor, cocina, dos dormitorios, baño completo, patio y terraza..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Estado de conservación y mantenimiento</label>
+          <textarea id="txt_inmueble_estado" rows="4" placeholder="El inmueble se encuentra en buen estado general de conservación, con instalaciones eléctricas y sanitarias en correcto funcionamiento..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Materiales y construcción</label>
+          <textarea id="txt_inmueble_materiales" rows="2" placeholder="Construcción tradicional de mampostería, techo de losa, pisos de cerámica..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Servicios disponibles</label>
+          <textarea id="txt_inmueble_servicios" rows="2" placeholder="Cuenta con todos los servicios: agua corriente, gas natural, electricidad, cloacas..."></textarea>
+        </div>
+      </div>
+
+      <div class="section-label">Consideraciones de valuación</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Metodología aplicada</label>
+          <textarea id="txt_metodologia" rows="3" placeholder="Para la determinación del valor se utilizó el método comparativo de mercado, analizando propiedades similares en la zona..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Observaciones particulares</label>
+          <textarea id="txt_observaciones" rows="3" placeholder="Se destaca la buena ubicación del inmueble, su potencial de aprovechamiento constructivo conforme a la normativa vigente..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Criterios de valuación (se puede editar la lista)</label>
+          <textarea id="txt_criterios" rows="6">a) La ubicación geográfica del mismo, sus accesos y entorno.
+b) La superficie del inmueble.
+c) Los posibles destinos del bien acorde a la zonificación municipal.
+d) La posibilidad de desarrollo constructivo, conforme al código de ordenamiento urbano.
+e) La situación del mercado inmobiliario en cuanto a la oferta y demanda de este tipo de inmuebles.
+f) Estado de Mantenimiento y posibilidad de refacción.</textarea>
+        </div>
+      </div>
+
+      <div class="section-label">Cierre del informe</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Párrafo de cierre (antes de la firma)</label>
+          <textarea id="txt_cierre" rows="2" placeholder="Sin más, y esperando haber cumplido con lo solicitado, lo saluda atte."></textarea>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- COMPARABLES -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <div class="card-header-icon">📊</div>
+        <div>
+          <h2>Tabla comparativa</h2>
+          <p>Propiedades similares de referencia</p>
+        </div>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="recalcAll()">🔄 Recalcular</button>
+    </div>
+    <div class="card-body">
+      <div id="comparables-container"></div>
+      <button class="add-row" onclick="addComparable()">
+        <span class="plus">＋</span> Agregar comparable
+      </button>
+    </div>
+  </div>
+
+  <!-- VALUACIÓN FINAL -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <div class="card-header-icon">💲</div>
+        <div>
+          <h2>Valuación final</h2>
+          <p>Resultado del análisis de mercado</p>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <!-- Desglose homogeneización del inmueble tasado -->
+      <div id="hom-breakdown" style="background:#f0f4ff; border:1.5px solid #c5d5f5; border-radius:8px; padding:12px 16px; margin-bottom:18px; font-size:12px; color:#1a3c6e; display:none;">
+        <strong>Homogeneización del inmueble tasado:</strong>
+        <span id="hom-detail" style="margin-left:8px;"></span>
+        <span style="margin-left:16px; color:#6b7590;">→ M² homogeneizados: <strong id="hom-total">—</strong></span>
+      </div>
+      <div class="form-grid form-grid-3">
+        <div class="form-group">
+          <label>Valor M² zona (calculado)</label>
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">$</span>
+            <input type="number" id="val_m2_zona" placeholder="883.64" step="0.01" readonly style="background:#f7f9fc;">
+          </div>
+          <span class="field-hint">Promedio del valor M² homog. de los comparables</span>
+        </div>
+        <div class="form-group">
+          <label>% Devaluación por estado</label>
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">%</span>
+            <input type="number" id="deval_pct" placeholder="8.1" step="0.1" min="0" max="100" oninput="recalcAll()">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Valor técnico calculado</label>
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">$</span>
+            <input type="number" id="val_calculado" placeholder="45475.65" step="0.01" readonly style="background:#f7f9fc;">
+          </div>
+          <span class="field-hint">= Valor M² zona × M² homog. × (1 − devaluación)</span>
+        </div>
+        <div class="form-group">
+          <label>Valor final de venta (USD) <span class="required">*</span></label>
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">$</span>
+            <input type="number" id="val_final_usd" placeholder="53000" step="500" oninput="updateWords()">
+          </div>
+        </div>
+        <div class="form-group" style="grid-column: span 2;">
+          <label>Valor en letras</label>
+          <input type="text" id="val_final_letras" placeholder="Ej: Cincuenta y Tres Mil">
+        </div>
+      </div>
+
+      <div class="valor-final-box" id="valor-preview-box" style="display:none;">
+        <div class="usd-label">Valor técnico de venta</div>
+        <div class="usd-value" id="vp-amount">—</div>
+        <div class="usd-words" id="vp-words">—</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /tab-form -->
+
+
+<!-- ════════════════════════════ TAB: PREVIEW ════════════════════════════ -->
+<div class="tab-panel" id="tab-preview">
+
+  <div class="alert alert-info" style="margin-bottom:18px;">
+    💡 Vista previa del informe. Descargalo como PDF con el botón azul, o usá <strong>Ctrl+P</strong> como alternativa.
+  </div>
+
+  <div id="print-bar" style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap; align-items:center;">
+    <button class="btn btn-primary" id="btn-download-pdf" onclick="downloadPDF()">
+      ⬇ Descargar PDF
+    </button>
+    <button class="btn btn-ghost" onclick="window.print()">🖨 Imprimir</button>
+    <button class="btn btn-ghost" onclick="switchTab('form')">← Volver a editar</button>
+    <label style="display:flex; align-items:center; gap:5px; font-size:12px; color:var(--navy); cursor:pointer; margin-left:8px; user-select:none;">
+      <input type="checkbox" id="chk-show-map" checked onchange="renderPreview()" style="accent-color:var(--primary);">
+      Mostrar mapa
+    </label>
+    <span id="pdf-status" style="font-size:12px; color:#6b7590; margin-left:4px;"></span>
+  </div>
+
+  <div id="pdf-preview">
+    <!-- Rendered by JS -->
+  </div>
+
+</div><!-- /tab-preview -->
+
+<!-- ════════════════════════════ TAB: HISTORIAL ════════════════════════════ -->
+<div class="tab-panel" id="tab-historial">
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <div class="card-header-icon">📋</div>
+        <div>
+          <h2>Historial de tasaciones</h2>
+          <p>Tasaciones guardadas — cargá una para editarla o generar un nuevo PDF</p>
+        </div>
+      </div>
+      <div>
+        <button class="btn btn-outline btn-sm" onclick="exportHistory()">📤 Exportar historial completo</button>
+        <button class="btn btn-outline btn-sm" onclick="document.getElementById('import-history-input').click()">📥 Importar historial</button>
+        <input type="file" id="import-history-input" accept=".tasacion.history.json" style="display:none" onchange="importHistory(event)">
+      </div>
+    </div>
+    <div class="card-body">
+      <div id="historial-empty" style="text-align:center; padding:30px 20px; color:var(--muted);">
+        <div style="font-size:36px; margin-bottom:10px;">📭</div>
+        <p style="font-size:14px; font-weight:500;">No hay tasaciones guardadas</p>
+        <p style="font-size:12px; margin-top:4px;">Completá los datos y usá "Guardar en historial" o descargá un PDF para guardar automáticamente.</p>
+      </div>
+      <div id="historial-table-wrap" style="display:none;">
+        <table class="data-table" id="historial-table">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Cliente</th>
+              <th>Dirección</th>
+              <th>Valor USD</th>
+              <th style="text-align:center;">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="historial-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /tab-historial -->
+
+</main>
+
+<div id="toast">✅ Guardado correctamente</div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════
+let comparables = [];
+let compCounter = 0;
+
+// ══════════════════════════════════════════════════════════
+// TABS
+// ══════════════════════════════════════════════════════════
+async function switchTab(name) {
+  if (name === 'preview') {
+    await captureMapThenRender();
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-preview').classList.add('active');
+    document.getElementById('tab-btn-preview').classList.add('active');
+    renderPreview();
+    return;
+  }
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.getElementById('tab-btn-' + name).classList.add('active');
+  if (name === 'historial') renderHistory();
+}
+
+async function captureMapThenRender() {
+  const mapDiv = document.getElementById('leaflet-map');
+
+  if (_mapLat !== null && _mapLon !== null) {
+    // Try html2canvas if map div is visible in DOM (form tab active)
+    if (mapDiv && mapDiv.style.display !== 'none') {
+      if (!window.html2canvas) {
+        await new Promise((res, rej) => {
+          const s = document.createElement('script');
+          s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+          s.onload = res; s.onerror = rej;
+          document.head.appendChild(s);
+        });
+      }
+      try {
+        _leafletMap && _leafletMap.invalidateSize();
+        await new Promise(r => setTimeout(r, 1500));
+        const canvas = await html2canvas(mapDiv, {
+          useCORS: true, allowTaint: true, scale: 2, logging: false
+        });
+        window._mapCanvasDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+      } catch(e) { console.warn('html2canvas failed:', e); }
+    }
+  }
+}
+
+function renderPdfMap(container, lat, lon) {
+  if (!lat || !lon) return;
+  if (!window.L) return;
+  container.style.height = '260px';
+  container.style.borderRadius = '6px';
+  container.style.overflow = 'hidden';
+  const pdfMap = L.map(container, {
+    zoomControl: false,
+    attributionControl: false,
+    dragging: false,
+    scrollWheelZoom: false,
+    doubleClickZoom: false,
+    touchZoom: false,
+    keyboard: false
+  }).setView([lat, lon], 16);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: ''
+  }).addTo(pdfMap);
+  L.marker([lat, lon]).addTo(pdfMap);
+  return new Promise(resolve => {
+    let tilesLoaded = 0;
+    const onTileLoad = () => {
+      tilesLoaded++;
+      if (tilesLoaded >= 4) { resolve(); }
+    };
+    pdfMap.on('tilesloaded', onTileLoad);
+    setTimeout(resolve, 5000);
+  });
+}
+
+function showPreview() { switchTab('preview'); }
+
+// ══════════════════════════════════════════════════════════
+// COMPARABLE MANAGEMENT
+// ══════════════════════════════════════════════════════════
+function addComparable(data) {
+  compCounter++;
+  const id = compCounter;
+  const d = data || {};
+  comparables.push({ id });
+
+  const container = document.getElementById('comparables-container');
+  const div = document.createElement('div');
+  div.className = 'comparable-item';
+  div.id = `comp-${id}`;
+  div.innerHTML = `
+    <div class="comparable-header" onclick="toggleComp(${id})">
+      <div class="comparable-num">${comparables.length}</div>
+      <div style="flex:1; margin: 0 10px;">
+        <div class="comparable-title" id="comp-title-${id}">Comparable ${comparables.length}</div>
+        <div class="comparable-subtitle" id="comp-sub-${id}">Completá los datos abajo</div>
+      </div>
+      <div class="comparable-actions">
+        <button class="btn btn-danger btn-sm btn-icon" title="Eliminar" onclick="removeComp(event,${id})">🗑</button>
+        <span class="chevron">▼</span>
+      </div>
+    </div>
+    <div class="comparable-body">
+      <div class="form-grid form-grid-2" style="margin-bottom:14px;">
+        <div class="form-group" style="grid-column:1/-1;">
+          <label>URL de la publicación <span class="required">*</span></label>
+          <input type="url" id="c${id}_url" placeholder="https://mercadolibre.com.ar/..." value="${d.url||''}"
+            oninput="updateCompHeader(${id})">
+        </div>
+        <div class="form-group" style="grid-column:1/-1;">
+          <label>Descripción / Dirección</label>
+          <input type="text" id="c${id}_desc" placeholder="Ej: casa-en-venta-villa-bonich (MLA-2775677204)"
+            value="${d.desc||''}" oninput="updateCompHeader(${id})">
+        </div>
+      </div>
+      <div class="form-grid form-grid-4">
+        <div class="form-group">
+          <label>Fuente</label>
+          <select id="c${id}_fuente" onchange="updateCompHeader(${id})">
+            <option value="MercadoLibre" ${(d.fuente||'MercadoLibre')==='MercadoLibre'?'selected':''}>MercadoLibre</option>
+            <option value="Argenprop" ${d.fuente==='Argenprop'?'selected':''}>Argenprop</option>
+            <option value="Zonaprop" ${d.fuente==='Zonaprop'?'selected':''}>Zonaprop</option>
+            <option value="Otro" ${d.fuente==='Otro'?'selected':''}>Otro</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Precio (USD) <span class="required">*</span></label>
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">$</span>
+            <input type="number" id="c${id}_precio" placeholder="90000" min="0" step="500"
+              value="${d.precio||''}" oninput="recalcComp(${id}); updateCompHeader(${id})">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>M² cubiertos <span class="required">*</span></label>
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">m²</span>
+            <input type="number" id="c${id}_m2cub" placeholder="112" min="0" step="0.5"
+              value="${d.m2cub||''}" oninput="recalcComp(${id})">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>M² semicubiertos</label>
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">m²</span>
+            <input type="number" id="c${id}_m2semi" placeholder="0" min="0" step="0.5"
+              value="${d.m2semi||''}" oninput="recalcComp(${id})">
+          </div>
+          <span class="field-hint">Se pondera al 50%</span>
+        </div>
+        <div class="form-group">
+          <label>M² totales del lote</label>
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">m²</span>
+            <input type="number" id="c${id}_m2tot" placeholder="112" min="0" step="0.5"
+              value="${d.m2tot||''}" oninput="recalcComp(${id})">
+          </div>
+          <span class="field-hint">Cub. + semi + descubiertos</span>
+        </div>
+        <div class="form-group">
+          <label>M² diferencia</label>
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">m²</span>
+            <input type="number" id="c${id}_m2dif" placeholder="56" min="0" step="0.5"
+              value="${d.m2dif||''}" readonly style="background:#f7f9fc;">
+          </div>
+          <span class="field-hint">= totales − cubiertos − semi</span>
+        </div>
+        <div class="form-group">
+          <label>M² homogeneizado</label>
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">m²</span>
+            <input type="number" id="c${id}_m2hom" placeholder="112" min="0" step="0.5"
+              value="${d.m2hom||''}" readonly style="background:#f7f9fc;">
+          </div>
+          <span class="field-hint">cub + semi×50% + desc×25%</span>
+        </div>
+        <div class="form-group">
+          <label>Valor M² homog.</label>
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">$</span>
+            <input type="number" id="c${id}_vm2" placeholder="803.57" step="0.01"
+              value="${d.vm2||''}" readonly style="background:#f7f9fc;">
+          </div>
+          <span class="field-hint">= precio ÷ m² homog.</span>
+        </div>
+      </div>
+    </div>
+  `;
+  container.appendChild(div);
+  if (data) recalcComp(id);
+  updateCompNumbers();
+}
+
+function toggleComp(id) {
+  document.getElementById(`comp-${id}`).classList.toggle('collapsed');
+}
+
+function removeComp(e, id) {
+  e.stopPropagation();
+  if (!confirm('¿Eliminar este comparable?')) return;
+  document.getElementById(`comp-${id}`).remove();
+  comparables = comparables.filter(c => c.id !== id);
+  updateCompNumbers();
+  recalcAll();
+}
+
+function updateCompNumbers() {
+  document.querySelectorAll('.comparable-item').forEach((el, i) => {
+    el.querySelector('.comparable-num').textContent = i + 1;
+  });
+}
+
+function updateCompHeader(id) {
+  const desc = v(`c${id}_desc`) || v(`c${id}_url`) || `Comparable`;
+  const precio = v(`c${id}_precio`);
+  const fuente = v(`c${id}_fuente`);
+  document.getElementById(`comp-title-${id}`).textContent = desc || `Comparable`;
+  document.getElementById(`comp-sub-${id}`).textContent =
+    precio ? `${fuente} · USD ${Number(precio).toLocaleString('es-AR')}` : fuente;
+}
+
+function recalcComp(id) {
+  const precio  = parseFloat(v(`c${id}_precio`))  || 0;
+  const m2cub   = parseFloat(v(`c${id}_m2cub`))   || 0;
+  const m2semi  = parseFloat(v(`c${id}_m2semi`))  || 0;
+  const m2tot   = parseFloat(v(`c${id}_m2tot`))   || 0;
+
+  // Descubiertos = totales − cubiertos − semicubiertos
+  const m2desc  = Math.max(0, m2tot - m2cub - m2semi);
+
+  // M² diferencia (descubiertos)
+  setVal(`c${id}_m2dif`, m2desc > 0 ? m2desc.toFixed(2) : (m2tot > 0 ? '0' : ''));
+
+  // Homogeneización: cubiertos al 100%, semi al 50%, descubiertos al 25%
+  const m2hom = m2cub + (m2semi * 0.50) + (m2desc * 0.25);
+  const vm2   = m2hom > 0 ? precio / m2hom : 0;
+
+  setVal(`c${id}_m2hom`, m2hom > 0 ? m2hom.toFixed(2) : '');
+  setVal(`c${id}_vm2`,   vm2   > 0 ? vm2.toFixed(2)   : '');
+  recalcAll();
+}
+
+function recalcAll() {
+  // Collect vm2 from all comparables
+  const items = document.querySelectorAll('.comparable-item');
+  const vm2s = [];
+  items.forEach(el => {
+    const id = el.id.replace('comp-', '');
+    const vm2 = parseFloat(v(`c${id}_vm2`)) || 0;
+    if (vm2 > 0) vm2s.push(vm2);
+  });
+
+  const avgVm2 = vm2s.length > 0 ? vm2s.reduce((a,b) => a+b, 0) / vm2s.length : 0;
+  setVal('val_m2_zona', avgVm2 > 0 ? avgVm2.toFixed(2) : '');
+
+  // Homogeneización del inmueble tasado: cub 100% + semi 50% + desc 25%
+  const supCub  = parseFloat(v('sup_cubierta')) || 0;
+  const supSemi = parseFloat(v('sup_semi'))     || 0;
+  const supTer  = parseFloat(v('sup_terreno'))  || 0;
+  const supDesc = Math.max(0, supTer - supCub - supSemi);
+  const supHom  = supCub + (supSemi * 0.50) + (supDesc * 0.25);
+
+  const rawVal   = avgVm2 * supHom;
+  const deval    = parseFloat(v('deval_pct')) || 0;
+  const finalCalc = rawVal * (1 - deval / 100);
+
+  setVal('val_calculado', finalCalc > 0 ? finalCalc.toFixed(2) : '');
+
+  // Show breakdown box
+  const breakdown = document.getElementById('hom-breakdown');
+  if (supCub > 0 || supSemi > 0 || supTer > 0) {
+    breakdown.style.display = 'block';
+    const parts = [];
+    if (supCub  > 0) parts.push(`${supCub} cub. × 100%`);
+    if (supSemi > 0) parts.push(`${supSemi} semi × 50% = ${(supSemi*0.5).toFixed(2)}`);
+    if (supDesc > 0) parts.push(`${supDesc.toFixed(2)} desc. × 25% = ${(supDesc*0.25).toFixed(2)}`);
+    document.getElementById('hom-detail').textContent = parts.join(' + ');
+    document.getElementById('hom-total').textContent  = supHom.toFixed(2) + ' m²';
+  } else {
+    breakdown.style.display = 'none';
+  }
+
+  // Show final box
+  const usd = parseFloat(v('val_final_usd')) || 0;
+  const box = document.getElementById('valor-preview-box');
+  if (usd > 0) {
+    box.style.display = 'block';
+    document.getElementById('vp-amount').textContent = `USD ${usd.toLocaleString('es-AR')}`;
+    document.getElementById('vp-words').textContent = v('val_final_letras') ? `Dólares ${v('val_final_letras')}.-` : '';
+  } else {
+    box.style.display = 'none';
+  }
+}
+
+function updateWords() {
+  recalcAll();
+}
+
+// ══════════════════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════════════════
+function v(id) {
+  const el = document.getElementById(id);
+  return el ? el.value : '';
+}
+function setVal(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.value = val;
+}
+
+// ══════════════════════════════════════════════════════════
+// SAVE / LOAD
+// ══════════════════════════════════════════════════════════
+function gatherData() {
+  const fields = ['cliente_nombre','fecha_informe','corredor_nombre','mat_cmcpsi','mat_cucicba',
+    'inmueble_calle','inmueble_barrio','inmueble_partido','inmueble_provincia','inmueble_entorno',
+    'sup_cubierta','sup_semi','sup_terreno',
+    'cat_circ','cat_sec','cat_manz','cat_parc',
+    'txt_apertura',
+    'txt_zona_caracteristicas','txt_zona_transporte','txt_zona_comercios','txt_zona_mercado',
+    'txt_inmueble_descripcion','txt_inmueble_estado','txt_inmueble_materiales','txt_inmueble_servicios',
+    'txt_metodologia','txt_observaciones','txt_criterios','txt_cierre',
+    'val_m2_zona','deval_pct','val_calculado','val_final_usd','val_final_letras'];
+  const out = {};
+  fields.forEach(f => out[f] = v(f));
+
+  out.comparables = [];
+  document.querySelectorAll('.comparable-item').forEach(el => {
+    const id = el.id.replace('comp-', '');
+    out.comparables.push({
+      id,
+      url: v(`c${id}_url`), desc: v(`c${id}_desc`), fuente: v(`c${id}_fuente`),
+      precio: v(`c${id}_precio`), m2cub: v(`c${id}_m2cub`), m2semi: v(`c${id}_m2semi`),
+      m2tot: v(`c${id}_m2tot`), m2dif: v(`c${id}_m2dif`), m2hom: v(`c${id}_m2hom`), vm2: v(`c${id}_vm2`),
+    });
+  });
+  return out;
+}
+
+function saveData() {
+  const data = gatherData();
+  localStorage.setItem('tasacion_data', JSON.stringify(data));
+  showToast('💾 Datos guardados en el navegador');
+}
+
+function loadSaved() {
+  const raw = localStorage.getItem('tasacion_data');
+  if (!raw) return false;
+  try {
+    applyData(JSON.parse(raw));
+    return true;
+  } catch(e) { return false; }
+}
+
+function applyData(data) {
+  const fields = ['cliente_nombre','fecha_informe','corredor_nombre','mat_cmcpsi','mat_cucicba',
+    'inmueble_calle','inmueble_barrio','inmueble_partido','inmueble_provincia','inmueble_entorno',
+    'sup_cubierta','sup_semi','sup_terreno',
+    'cat_circ','cat_sec','cat_manz','cat_parc',
+    'txt_apertura',
+    'txt_zona_caracteristicas','txt_zona_transporte','txt_zona_comercios','txt_zona_mercado',
+    'txt_inmueble_descripcion','txt_inmueble_estado','txt_inmueble_materiales','txt_inmueble_servicios',
+    'txt_metodologia','txt_observaciones','txt_criterios','txt_cierre',
+    'val_m2_zona','deval_pct','val_calculado','val_final_usd','val_final_letras'];
+  fields.forEach(f => { if (data[f] !== undefined) setVal(f, data[f]); });
+  document.getElementById('comparables-container').innerHTML = '';
+  comparables = []; compCounter = 0;
+  (data.comparables || []).forEach(c => addComparable(c));
+  recalcAll();
+}
+
+function loadExample() {
+  if (!confirm('¿Cargar el ejemplo del informe de Suipacha 2918 / Villa Bonich?')) return;
+  applyData({
+    cliente_nombre: 'Jorge Bernal',
+    fecha_informe: '25 de Junio de 2026',
+    corredor_nombre: 'René Alejandro Vera',
+    mat_cmcpsi: '5848',
+    mat_cucicba: '6778',
+    inmueble_calle: 'Suipacha 2918',
+    inmueble_barrio: 'Villa Bonich',
+    inmueble_partido: 'San Martín',
+    inmueble_provincia: 'Buenos Aires',
+    inmueble_entorno: 'En la zona predominan los comercios minoristas y servicios comerciales. Hay transporte de corta distancia.',
+    sup_cubierta: '56', sup_semi: '1', sup_terreno: '167',
+    cat_circ: '3', cat_sec: 'Q', cat_manz: '70', cat_parc: '1',
+    txt_apertura: 'Nos dirigimos a Ud. a efectos de proporcionarle por éste medio la tasación del inmueble de referencia, conforme nos fuera solicitada, la que realizamos conforme a lo que a continuación se detalla:',
+    txt_zona_caracteristicas: 'El barrio de Villa Bonich pertenece al partido de General San Martín, GBA Norte. Se trata de una zona residencial consolidada, con predominio de viviendas unifamiliares de uno y dos pisos, buena densidad de ocupación y trama urbana regular.',
+    txt_zona_transporte: 'La zona cuenta con acceso a múltiples líneas de colectivo y proximidad al Metrobús de la Av. Ricardo Balbín (ex Ruta 8), lo que facilita la conexión hacia Capital Federal y otros puntos del GBA Norte.',
+    txt_zona_comercios: 'A pocas cuadras se encuentran supermercados, bancos, farmacias, colegios de nivel inicial, primario y secundario, y el centro comercial Factory San Martín. Proximidad al Hospital Eva Perón.',
+    txt_zona_mercado: 'El mercado inmobiliario en la zona muestra una demanda sostenida para viviendas de 2 y 3 dormitorios en lote propio, con valores de mercado estables en dólares.',
+    txt_inmueble_descripcion: 'La propiedad se emplaza sobre lote propio, con frente a la calle Suipacha. Cuenta con superficie cubierta habitable, espacio semicubierto y amplio patio. La distribución interior contempla living-comedor, cocina, dormitorios y baño completo.',
+    txt_inmueble_estado: 'El inmueble se encuentra en estado de conservación regular, con posibilidad de refacción y mejoras. Las instalaciones eléctricas y sanitarias son funcionales. La estructura no presenta patologías graves.',
+    txt_inmueble_materiales: 'Construcción tradicional de mampostería. Techo de losa plana transitable. Pisos de cerámica en ambientes principales. Carpintería metálica en aberturas exteriores.',
+    txt_inmueble_servicios: 'Cuenta con todos los servicios básicos: agua corriente, gas natural por red, energía eléctrica, alumbrado público y servicio de cloacas.',
+    txt_metodologia: 'Para la determinación del valor se utilizó el método comparativo de mercado, relevando propiedades similares en la zona de influencia a través de portales inmobiliarios. Se aplicó homogeneización de superficies ponderando cubiertos al 100%, semicubiertos al 50% y descubiertos al 25%, y se consideró un porcentaje de devaluación por estado de conservación.',
+    txt_observaciones: 'Se destaca la localización del inmueble en zona residencial consolidada, con buena conectividad y acceso a servicios. El lote presenta dimensiones adecuadas para el desarrollo de vivienda unifamiliar y cuenta con potencial constructivo según la normativa de ordenamiento urbano del partido de General San Martín.',
+    txt_criterios: `a) La ubicación geográfica del mismo, sus accesos y entorno.\nb) La superficie del inmueble.\nc) Los posibles destinos del bien acorde a la zonificación municipal.\nd) La posibilidad de desarrollo constructivo, conforme al código de ordenamiento urbano.\ne) La situación del mercado inmobiliario en cuanto a la oferta y demanda de este tipo de inmuebles.\nf) Estado de Mantenimiento y posibilidad de refacción.`,
+    txt_cierre: 'Sin más, y esperando haber cumplido con lo solicitado, lo saluda atte.',
+    deval_pct: '8.1',
+    val_final_usd: '53000',
+    val_final_letras: 'Cincuenta y Tres Mil',
+    comparables: [
+      { url: 'https://casa.mercadolibre.com.ar/MLA-2775677204-casa-en-venta-en-villa-bonich-_JM',
+        desc: 'casa-en-venta-villa-bonich (MLA-2775677204)', fuente: 'MercadoLibre',
+        precio:'', m2cub:'', m2tot:'', m2dif:'', m2hom:'', vm2:'' },
+      { url: 'https://casa.mercadolibre.com.ar/MLA-3347884656-casa-en-venta-de-4-ambientes-con-jardin-y-terraza-villa-bonich-_JM',
+        desc: '4-ambientes-jardin-terraza-villa-bonich (MLA-3347884656)', fuente: 'MercadoLibre',
+        precio:'', m2cub:'', m2tot:'', m2dif:'', m2hom:'', vm2:'' },
+      { url: 'https://casa.mercadolibre.com.ar/MLA-2664507308-casa-de-4-ambientes-con-cochera-y-jardin-en-v-bonich-_JM',
+        desc: '4-ambientes-cochera-jardin-v-bonich (MLA-2664507308)', fuente: 'MercadoLibre',
+        precio:'', m2cub:'', m2tot:'', m2dif:'', m2hom:'', vm2:'' },
+      { url: 'https://casa.mercadolibre.com.ar/MLA-2576693860-casa-en-venta-en-villa-libertad-_JM',
+        desc: 'casa-en-venta-villa-libertad (MLA-2576693860)', fuente: 'MercadoLibre',
+        precio:'', m2cub:'', m2tot:'', m2dif:'', m2hom:'', vm2:'' },
+      { url: 'https://casa.mercadolibre.com.ar/MLA-3519348622-casa-en-villa-bonich-_JM',
+        desc: 'casa-en-villa-bonich (MLA-3519348622)', fuente: 'MercadoLibre',
+        precio:'', m2cub:'', m2tot:'', m2dif:'', m2hom:'', vm2:'' },
+    ]
+  });
+  showToast('📂 Ejemplo cargado — completá los precios y superficies de cada comparable');
+}
+
+// ══════════════════════════════════════════════════════════
+// RENDER PREVIEW
+// ══════════════════════════════════════════════════════════
+function renderPreview() {
+  const d = gatherData();
+  const dir = [d.inmueble_calle, d.inmueble_barrio, d.inmueble_partido, d.inmueble_provincia].filter(Boolean).join(' - ');
+
+  // Build comparables table rows
+  let compRows = '';
+  let vm2Sum = 0, vm2Count = 0;
+  d.comparables.forEach((c, i) => {
+    const vm2 = parseFloat(c.vm2) || 0;
+    if (vm2 > 0) { vm2Sum += vm2; vm2Count++; }
+    const shortUrl = c.url ? (c.url.replace(/https?:\/\/(casa\.)?mercadolibre\.com\.ar\//,'mercadolibre.com.ar/').replace(/https?:\/\//,'').substring(0,60) + (c.url.length > 60 ? '…' : '')) : '—';
+    const displayName = c.desc || shortUrl;
+    compRows += `<tr>
+      <td><a href="${c.url||'#'}" target="_blank">${displayName}</a></td>
+      <td>${c.fuente||'—'}</td>
+      <td class="num">${c.precio ? Number(c.precio).toLocaleString('es-AR') : '—'}</td>
+      <td class="num">${c.m2cub||'—'}</td>
+      <td class="num">${c.m2semi||'0'}</td>
+      <td class="num">${c.m2tot||'—'}</td>
+      <td class="num">${c.m2dif||'—'}</td>
+      <td class="num">${c.m2hom||'—'}</td>
+      <td class="num">${c.vm2 ? '$ '+Number(c.vm2).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—'}</td>
+    </tr>`;
+  });
+
+  const avgVm2  = vm2Count > 0 ? vm2Sum / vm2Count : 0;
+  const supCub  = parseFloat(d.sup_cubierta) || 0;
+  const supSemi = parseFloat(d.sup_semi) || 0;
+  const supTer  = parseFloat(d.sup_terreno) || 0;
+  const supDesc = Math.max(0, supTer - supCub - supSemi);
+  // Homogeneización del inmueble tasado
+  const supHom  = supCub + (supSemi * 0.50) + (supDesc * 0.25);
+  const rawVal  = avgVm2 * supHom;
+  const deval   = parseFloat(d.deval_pct) || 0;
+  const calcVal = rawVal * (1 - deval / 100);
+  const finalUsd = parseFloat(d.val_final_usd) || 0;
+
+  compRows += `<tr class="pdf-total-row">
+    <td colspan="8" style="text-align:right; padding-right:12px;">Valor M² Zona</td>
+    <td class="num">$ ${avgVm2.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
+  </tr>
+  <tr class="pdf-eval-row">
+    <td colspan="2" style="font-weight:700;">${dir}</td>
+    <td class="num">${supCub}</td>
+    <td class="num">${supSemi||'0'}</td>
+    <td class="num">${supTer}</td>
+    <td class="num">${supDesc.toFixed(2)}</td>
+    <td class="num">${supHom.toFixed(2)}</td>
+    <td></td>
+    <td class="num">$ ${rawVal.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
+  </tr>
+  <tr class="pdf-deval-row">
+    <td colspan="7" style="text-align:right; padding-right:12px;">% Devaluación por estado ${deval}%</td>
+    <td></td>
+    <td class="num">$ ${calcVal.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
+  </tr>`;
+
+  // Helper: convert newlines to <br> and escape HTML
+  const nl2br = s => (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+  const esc   = s => (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+  // Build criteria list from textarea (one item per line)
+  const criteriaLines = (d.txt_criterios||'').split('\n').map(l => l.trim()).filter(Boolean);
+  const criteriaHTML = criteriaLines.map(l => `<li style="margin-bottom:3px;">${esc(l)}</li>`).join('');
+
+  // Conditionally render a text paragraph only if it has content
+  const maybeP = (text, style='') => text ? `<p style="font-size:9.5px; line-height:1.5; color:#222; margin-bottom:5px; ${style}">${nl2br(text)}</p>` : '';
+  const maybeSection = (title, html) => html.trim() ? `<div class="pdf-section"><div class="pdf-section-title">${title}</div>${html}</div>` : '';
+
+  document.getElementById('pdf-preview').innerHTML = `
+    <div class="pdf-header">
+      <div class="pdf-brand">REMAX CREA</div>
+      <div class="pdf-doc-title">Tasación de Inmueble</div>
+      <div class="pdf-subtitle">Informe técnico de valuación</div>
+      <div class="pdf-header-meta">
+        <div class="ref">
+          <div>At. Sr. ${esc(d.cliente_nombre) || '—'}</div>
+          <div style="margin-top:2px;">Ref.: Tasación del Inmueble sito en: <strong>${esc(dir) || '—'}</strong></div>
+        </div>
+        <div class="date">${esc(d.fecha_informe) || '—'}</div>
+      </div>
+    </div>
+
+    <div class="pdf-body">
+
+      ${d.txt_apertura ? `
+      <div style="margin-bottom:8px;">
+        <p style="font-size:9.5px; line-height:1.5; color:#222;">De nuestra mayor consideración:</p>
+        <p style="font-size:9.5px; line-height:1.5; color:#222; margin-top:4px;">${nl2br(d.txt_apertura)}</p>
+      </div>` : ''}
+
+      <div class="pdf-section">
+        <div class="pdf-section-title">Ubicación del inmueble a tasar</div>
+        <p style="font-size:9.5px; line-height:1.5; color:#222; margin-bottom:4px;">
+          La propiedad evaluada se encuentra ubicada con frente a la calle <strong>${esc(dir) || '—'}</strong>.
+        </p>
+        ${d.inmueble_entorno ? maybeP(d.inmueble_entorno) : ''}
+        ${(document.getElementById('chk-show-map')?.checked && _mapLat && _mapLon) ? `<div id="pdf-map-container" style="margin-top:6px; border-radius:6px; overflow:hidden; border:1px solid #dde3ee; height:260px;"></div>` : ''}
+      </div>
+
+      ${maybeSection('Análisis de la zona',
+        maybeP(d.txt_zona_caracteristicas) +
+        maybeP(d.txt_zona_transporte) +
+        maybeP(d.txt_zona_comercios) +
+        maybeP(d.txt_zona_mercado)
+      )}
+
+      <div class="pdf-section">
+        <div class="pdf-section-title">Superficies (valores aproximados)</div>
+        <div class="pdf-sup-row">
+          <div class="pdf-sup-cell">
+            <div class="sc-lbl">Sup. Cubierta</div>
+            <div class="sc-val">${d.sup_cubierta || '—'}</div>
+            <div class="sc-unit">mts²</div>
+          </div>
+          <div class="pdf-sup-cell">
+            <div class="sc-lbl">Sup. Semicubierta</div>
+            <div class="sc-val">${d.sup_semi || '0'}</div>
+            <div class="sc-unit">mts²</div>
+          </div>
+          <div class="pdf-sup-cell">
+            <div class="sc-lbl">Sup. Terreno Total</div>
+            <div class="sc-val">${d.sup_terreno || '—'}</div>
+            <div class="sc-unit">mts²</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pdf-section">
+        <div class="pdf-section-title">Nomenclatura catastral</div>
+        <div class="pdf-cat-row">
+          <div class="pdf-cat-cell"><div class="cc-lbl">Circ.</div><div class="cc-val">${d.cat_circ||'—'}</div></div>
+          <div class="pdf-cat-cell"><div class="cc-lbl">Sección</div><div class="cc-val">${d.cat_sec||'—'}</div></div>
+          <div class="pdf-cat-cell"><div class="cc-lbl">Manzana</div><div class="cc-val">${d.cat_manz||'—'}</div></div>
+          <div class="pdf-cat-cell"><div class="cc-lbl">Parcela</div><div class="cc-val">${d.cat_parc||'—'}</div></div>
+        </div>
+      </div>
+
+      ${maybeSection('Descripción del inmueble',
+        maybeP(d.txt_inmueble_descripcion) +
+        maybeP(d.txt_inmueble_estado) +
+        (d.txt_inmueble_materiales || d.txt_inmueble_servicios ? `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:3px;">
+            ${d.txt_inmueble_materiales ? `<div style="background:#f7f9fc; border-radius:5px; padding:7px 10px;">
+              <div style="font-size:7.5px; text-transform:uppercase; letter-spacing:.5px; color:#6b7590; font-weight:700; margin-bottom:3px;">Materiales y construcción</div>
+              <p style="font-size:9px; line-height:1.5; color:#333;">${nl2br(d.txt_inmueble_materiales)}</p>
+            </div>` : ''}
+            ${d.txt_inmueble_servicios ? `<div style="background:#f7f9fc; border-radius:5px; padding:7px 10px;">
+              <div style="font-size:7.5px; text-transform:uppercase; letter-spacing:.5px; color:#6b7590; font-weight:700; margin-bottom:3px;">Servicios disponibles</div>
+              <p style="font-size:9px; line-height:1.5; color:#333;">${nl2br(d.txt_inmueble_servicios)}</p>
+            </div>` : ''}
+          </div>` : '')
+      )}
+
+      <div class="pdf-section">
+        <div class="pdf-section-title">Tabla comparativa</div>
+        <table class="pdf-table">
+          <thead>
+            <tr>
+              <th>Comparable</th><th>Fuente</th><th>Precio</th>
+              <th>M² Cub.</th><th>M² Semi.</th><th>M² Tot.</th>
+              <th>M² Desc.</th><th>M² Homog.</th><th>Valor M² Homog.</th>
+            </tr>
+          </thead>
+          <tbody>${compRows}</tbody>
+        </table>
+        <p style="font-size:7.5px; color:#6b7590; margin-top:4px; font-style:italic;">
+          Homogeneización: cubiertos 100% · semicubiertos 50% · descubiertos 25%
+        </p>
+      </div>
+
+      ${maybeSection('Metodología y consideraciones de valuación',
+        maybeP(d.txt_metodologia) +
+        maybeP(d.txt_observaciones)
+      )}
+
+      ${criteriaLines.length ? `
+      <div class="pdf-section">
+        <div class="pdf-section-title">Criterios de valuación</div>
+        <p style="font-size:9.5px; margin-bottom:5px; color:#222;">Para obtener el valor técnico de un inmueble tenemos en consideración:</p>
+        <ul style="font-size:9.5px; line-height:1.5; color:#222; padding-left:16px;">${criteriaHTML}</ul>
+      </div>` : ''}
+
+      <div class="pdf-section">
+        <div class="pdf-section-title">Valor técnico de venta</div>
+        <p style="font-size:9.5px; line-height:1.5; margin-bottom:6px; color:#222;">
+          Por todo lo expuesto, y luego de evaluados detenidamente los ítems mencionados, arribamos a que el <strong>valor técnico de venta es de:</strong>
+        </p>
+        <div class="pdf-valor-box">
+          <div class="pv-label">Dólares Estadounidenses</div>
+          <div class="pv-amount">${finalUsd > 0 ? 'USD ' + finalUsd.toLocaleString('es-AR') : '—'}</div>
+          <div class="pv-words">${d.val_final_letras ? 'Dólares ' + esc(d.val_final_letras) + '.-' : ''}</div>
+        </div>
+      </div>
+
+      <div class="pdf-signature">
+        <div>
+          <p style="font-size:9.5px; margin-bottom:8px; color:#222;">${d.txt_cierre ? nl2br(d.txt_cierre) : 'Sin más, y esperando haber cumplido con lo solicitado, lo saluda atte.'}</p>
+          <div class="pdf-sign-left">
+            <p class="sign-name">${esc(d.corredor_nombre) || 'REMAX CREA'}</p>
+            <p class="sign-mat">${[d.mat_cmcpsi ? 'CMCPSI '+d.mat_cmcpsi : '', d.mat_cucicba ? 'CUCICBA '+d.mat_cucicba : ''].filter(Boolean).join(' - ')}</p>
+          </div>
+        </div>
+        <div style="text-align:right; font-size:18px; color:#1a3c6e; font-family:'DM Serif Display',serif; opacity:.8;">REMAX CREA</div>
+      </div>
+
+      <div class="pdf-disclaimer">
+        Los valores consignados en el presente informe son de carácter orientativo y han sido determinados en base a la información de mercado disponible al momento de su confección. Los mismos pueden variar en función de las condiciones del mercado inmobiliario, estado real de conservación del inmueble y documentación legal. Este informe no constituye oferta de compraventa ni compromiso de ningún tipo. Elaborado por corredor inmobiliario matriculado — REMAX CREA — ${esc(d.corredor_nombre)||''} ${[d.mat_cmcpsi ? 'CMCPSI '+d.mat_cmcpsi : '', d.mat_cucicba ? 'CUCICBA '+d.mat_cucicba : ''].filter(Boolean).join(' / ')}.
+      </div>
+
+    </div>
+  `;
+
+  if (document.getElementById('chk-show-map')?.checked && _mapLat && _mapLon) {
+    const mapContainer = document.getElementById('pdf-map-container');
+    if (mapContainer && window.L) {
+      renderPdfMap(mapContainer, _mapLat, _mapLon);
+    }
+  }
+}
+
+// ══════════════════════════════════════════════════════════
+// ASSIST PANEL
+// ══════════════════════════════════════════════════════════
+function showAssist(tab) {
+  ['mapa','buscar','catastro'].forEach(t => {
+    document.getElementById('assist-' + t).style.display = t === tab ? 'block' : 'none';
+  });
+  document.querySelectorAll('.assist-tab').forEach((btn, i) => {
+    btn.classList.toggle('active', ['mapa','buscar','catastro'][i] === tab);
+  });
+}
+
+// ── GEOCODE SEARCH (Nominatim) ──────────────────────────
+async function geocodeSearch() {
+  const input  = document.getElementById('geo-input');
+  const btn    = document.getElementById('btn-geo');
+  const wrap   = document.getElementById('geocode-results-wrap');
+  const query  = (input.value || buildAddress()).trim();
+  if (!query) { wrap.innerHTML = '<div class="geocode-msg">Escribí una dirección primero</div>'; return; }
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Buscando...';
+  wrap.innerHTML = '<div class="geocode-msg">Buscando...</div>';
+
+  try {
+    const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query + ', Argentina')}&format=json&addressdetails=1&limit=5&accept-language=es`;
+    const res  = await fetch(url, { headers: { 'Accept-Language': 'es' } });
+    const data = await res.json();
+
+    if (!data.length) {
+      wrap.innerHTML = '<div class="geocode-msg">No se encontraron resultados. Probá con más detalle (ej: calle número, barrio, partido).</div>';
+      return;
+    }
+
+    wrap.innerHTML = '<div style="font-size:11px; color:var(--muted); margin-bottom:6px;">Seleccioná el resultado correcto para autocompletar los campos:</div>';
+    const container = document.createElement('div');
+    container.className = 'geocode-results';
+
+    data.forEach(item => {
+      const a   = item.address || {};
+      const road      = a.road || a.pedestrian || a.footway || '';
+      const houseNum  = a.house_number || '';
+      const suburb    = a.suburb || a.neighbourhood || a.quarter || '';
+      const city      = a.city || a.town || a.municipality || a.county || '';
+      const state     = a.state || '';
+      const stateDistr= a.state_district || '';
+
+      // Build display calle
+      const calle  = [road, houseNum].filter(Boolean).join(' ');
+      const barrio = suburb;
+      const partido= stateDistr || city;
+      const prov   = state;
+
+      const btn2 = document.createElement('div');
+      btn2.className = 'geocode-result';
+      btn2.innerHTML = `
+        <div class="gr-main">${item.display_name.split(',').slice(0,3).join(',')}</div>
+        <div class="gr-sub">${item.display_name}</div>
+        <div class="gr-badge">
+          ${calle   ? `<span>📍 ${calle}</span>`   : ''}
+          ${barrio  ? `<span>🏘 ${barrio}</span>`  : ''}
+          ${partido ? `<span>🏛 ${partido}</span>` : ''}
+          ${prov    ? `<span>📍 ${prov}</span>`    : ''}
+        </div>`;
+      btn2.onclick = () => applyGeocode({ calle, barrio, partido, prov, lat: item.lat, lon: item.lon, display: item.display_name });
+      container.appendChild(btn2);
+    });
+
+    wrap.appendChild(container);
+  } catch(e) {
+    wrap.innerHTML = `<div class="geocode-msg">Error al buscar: ${e.message}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🔍 Buscar y autocompletar';
+  }
+}
+
+function applyGeocode({ calle, barrio, partido, prov, lat, lon, display }) {
+  if (calle)   setVal('inmueble_calle',    calle);
+  if (barrio)  setVal('inmueble_barrio',   barrio);
+  if (partido) setVal('inmueble_partido',  partido);
+  if (prov)    setVal('inmueble_provincia',prov);
+
+  // Clear results
+  document.getElementById('geocode-results-wrap').innerHTML =
+    `<div style="font-size:11px; color:var(--green); padding:6px 0;">✅ Campos actualizados desde: ${display.split(',').slice(0,3).join(',')}</div>`;
+
+  // Pre-fill geo input
+  if (calle) document.getElementById('geo-input').value = [calle, barrio, partido].filter(Boolean).join(', ');
+
+  // Update map with precise coords
+  updateMapWithCoords(lat, lon, [calle, barrio, partido].filter(Boolean).join(', '));
+  updateSearchLinks(barrio, partido, prov);
+  updateCatastroLinks(partido, barrio);
+  showToast('📍 Dirección autocompletada');
+}
+
+// ── LEAFLET MAP ──────────────────────────────────────────
+let _leafletMap   = null;
+let _leafletMarker= null;
+let _mapLat = null, _mapLon = null;
+
+async function ensureLeaflet() {
+  if (window.L) return;
+  // Load Leaflet CSS
+  const link = document.createElement('link');
+  link.rel  = 'stylesheet';
+  link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+  document.head.appendChild(link);
+  // Load Leaflet JS
+  await new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    s.onload = res; s.onerror = rej;
+    document.head.appendChild(s);
+  });
+}
+
+async function updateMapWithCoords(lat, lon, label) {
+  _mapLat = lat; _mapLon = lon;
+
+  await ensureLeaflet();
+
+  const holder = document.getElementById('map-placeholder');
+  const mapDiv = document.getElementById('leaflet-map');
+  const note   = document.getElementById('map-note');
+  const extL   = document.getElementById('map-ext-link');
+
+  holder.style.display = 'none';
+  mapDiv.style.display = 'block';
+  note.style.display   = 'flex';
+  extL.href = `https://www.google.com/maps?q=${lat},${lon}`;
+
+  if (!_leafletMap) {
+    _leafletMap = L.map('leaflet-map', { zoomControl: true, attributionControl: true });
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors',
+      maxZoom: 19
+    }).addTo(_leafletMap);
+  }
+
+  _leafletMap.setView([lat, lon], 16);
+
+  if (_leafletMarker) _leafletMarker.remove();
+  _leafletMarker = L.marker([lat, lon])
+    .addTo(_leafletMap)
+    .bindPopup(`<b>${label}</b>`)
+    .openPopup();
+
+  // Force re-render tiles
+  setTimeout(() => _leafletMap.invalidateSize(), 100);
+}
+
+
+
+function buildAddress() {
+  return [v('inmueble_calle'), v('inmueble_barrio'), v('inmueble_partido'), v('inmueble_provincia')].filter(Boolean).join(', ');
+}
+
+let _assistTimer;
+function updateAssist() {
+  clearTimeout(_assistTimer);
+  _assistTimer = setTimeout(_doUpdateAssist, 800);
+}
+
+function _doUpdateAssist() {
+  const barrio  = v('inmueble_barrio');
+  const partido = v('inmueble_partido');
+  const prov    = v('inmueble_provincia');
+  updateSearchLinks(barrio, partido, prov);
+  updateCatastroLinks(partido, barrio);
+
+  // If address is full enough, geocode silently for map
+  const addr = buildAddress();
+  if (addr.length > 8 && !document.getElementById('map-img-wrap').style.display.includes('block')) {
+    _silentGeocode(addr);
+  }
+}
+
+async function _silentGeocode(addr) {
+  try {
+    const url  = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(addr + ', Argentina')}&format=json&limit=1`;
+    const res  = await fetch(url, { headers: { 'User-Agent': 'TasacionApp/1.0' } });
+    const data = await res.json();
+    if (data[0]) updateMapWithCoords(data[0].lat, data[0].lon, addr);
+  } catch(e) { /* silent */ }
+}
+
+function updateSearchLinks(barrio, partido, prov) {
+  const zona   = encodeURIComponent([barrio, partido, prov].filter(Boolean).join(', '));
+  const zonaSl = (barrio || partido || '').toLowerCase().replace(/\s+/g,'-').replace(/[áàä]/g,'a').replace(/[éèë]/g,'e').replace(/[íìï]/g,'i').replace(/[óòö]/g,'o').replace(/[úùü]/g,'u').replace(/ñ/g,'n');
+  const sl = document.getElementById('search-links');
+  if (!barrio && !partido) { sl.innerHTML = '<div class="geocode-msg">Completá la dirección para ver links del mercado</div>'; return; }
+  sl.innerHTML = `
+    <a class="assist-link-btn" href="https://www.google.com/search?q=barrio+${zona}+características+inmobiliario" target="_blank">
+      <span class="ico">🏘</span><div class="lbl"><strong>Perfil del barrio</strong><span>Características, historia, entorno urbano</span></div>
+    </a>
+    <a class="assist-link-btn" href="https://www.zonaprop.com.ar/casas-venta-${encodeURIComponent(zonaSl)}.html" target="_blank">
+      <span class="ico">📊</span><div class="lbl"><strong>Mercado en Zonaprop</strong><span>Precios y tendencias actuales</span></div>
+    </a>
+    <a class="assist-link-btn" href="https://www.argenprop.com/casas/venta/${encodeURIComponent(zonaSl)}" target="_blank">
+      <span class="ico">🏠</span><div class="lbl"><strong>Comparables en Argenprop</strong><span>Casas similares en venta</span></div>
+    </a>
+    <a class="assist-link-btn" href="https://listado.mercadolibre.com.ar/casas-en-venta-en-${encodeURIComponent(zonaSl)}" target="_blank">
+      <span class="ico">🔶</span><div class="lbl"><strong>Comparables en MercadoLibre</strong><span>Publicaciones activas</span></div>
+    </a>
+    <a class="assist-link-btn" href="https://www.google.com/search?q=transporte+colectivos+${zona}" target="_blank">
+      <span class="ico">🚌</span><div class="lbl"><strong>Transporte público</strong><span>Líneas de colectivo cercanas</span></div>
+    </a>
+    <a class="assist-link-btn" href="https://www.google.com/search?q=comercios+servicios+colegios+${zona}" target="_blank">
+      <span class="ico">🏪</span><div class="lbl"><strong>Comercios y servicios</strong><span>Supermercados, colegios, hospitales</span></div>
+    </a>`;
+}
+
+function updateCatastroLinks(partido, barrio) {
+  const cl = document.getElementById('catastro-links');
+  cl.innerHTML = `
+    <a class="assist-link-btn" href="https://www.arba.gov.ar/" target="_blank">
+      <span class="ico">🏛</span><div class="lbl"><strong>ARBA</strong><span>Valuación fiscal y catastro de la Provincia de Bs. As.</span></div>
+    </a>
+    <a class="assist-link-btn" href="https://www.catastro.mosp.gba.gov.ar/" target="_blank">
+      <span class="ico">📐</span><div class="lbl"><strong>Catastro Territorial Prov. Bs. As.</strong><span>Planos, subdivisiones, nomenclatura catastral</span></div>
+    </a>
+    <a class="assist-link-btn" href="https://www.google.com/search?q=zonificación+municipio+${encodeURIComponent(partido||barrio||'')}+usos+suelo+ordenamiento+urbano" target="_blank">
+      <span class="ico">📋</span><div class="lbl"><strong>Zonificación municipal</strong><span>Usos del suelo — ${partido || 'municipio'}</span></div>
+    </a>
+    <a class="assist-link-btn" href="https://www.rpba.gov.ar/" target="_blank">
+      <span class="ico">📑</span><div class="lbl"><strong>Registro de la Propiedad — Bs. As.</strong><span>Titularidad, gravámenes e inhibiciones</span></div>
+    </a>`;
+}
+
+// ══════════════════════════════════════════════════════════
+// HISTORIAL
+// ══════════════════════════════════════════════════════════
+function getHistory() {
+  try { return JSON.parse(localStorage.getItem('tasacion_history') || '[]'); }
+  catch(e) { return []; }
+}
+
+function setHistory(h) {
+  localStorage.setItem('tasacion_history', JSON.stringify(h));
+  renderHistoryBadge();
+}
+
+function renderHistoryBadge() {
+  const h = getHistory();
+  const badge = document.getElementById('historial-badge');
+  if (badge) badge.textContent = h.length;
+}
+
+function saveToHistory() {
+  _saveToHistory(true);
+}
+
+function saveToHistorySilent() {
+  _saveToHistory(false);
+}
+
+function _saveToHistory(showToastMsg) {
+  const data = gatherData();
+  if (!data.cliente_nombre && !data.inmueble_calle) return;
+  const h = getHistory();
+  const entry = {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    savedAt: new Date().toLocaleString('es-AR'),
+    data: data
+  };
+  h.unshift(entry);
+  setHistory(h);
+  renderHistory();
+  if (showToastMsg) showToast('💾 Guardado en historial');
+}
+
+function loadFromHistory(id) {
+  if (!confirm('¿Cargar esta tasación? Los datos actuales se perderán.')) return;
+  const h = getHistory();
+  const entry = h.find(e => e.id === id);
+  if (!entry) { showToast('❌ No se encontró la tasación'); return; }
+  applyData(entry.data);
+  switchTab('form');
+  showToast('📂 Tasación cargada desde el historial');
+}
+
+function deleteFromHistory(id) {
+  if (!confirm('¿Eliminar esta tasación del historial?')) return;
+  let h = getHistory();
+  h = h.filter(e => e.id !== id);
+  setHistory(h);
+  renderHistory();
+  showToast('🗑 Tasación eliminada del historial');
+}
+
+function renderHistory() {
+  const h = getHistory();
+  const empty = document.getElementById('historial-empty');
+  const wrap = document.getElementById('historial-table-wrap');
+  const tbody = document.getElementById('historial-tbody');
+
+  renderHistoryBadge();
+
+  if (h.length === 0) {
+    if (empty) empty.style.display = 'block';
+    if (wrap) wrap.style.display = 'none';
+    return;
+  }
+  if (empty) empty.style.display = 'none';
+  if (wrap) wrap.style.display = 'block';
+
+  tbody.innerHTML = h.map(e => {
+    const d = e.data || {};
+    const dir = [d.inmueble_calle, d.inmueble_barrio].filter(Boolean).join(', ') || '—';
+    const val = d.val_final_usd ? '$' + Number(d.val_final_usd).toLocaleString('es-AR') : '—';
+    return `<tr>
+      <td style="white-space:nowrap;">${e.savedAt || '—'}</td>
+      <td>${escHtml(d.cliente_nombre || '—')}</td>
+      <td>${escHtml(dir)}</td>
+      <td class="num" style="font-weight:600;">${val}</td>
+      <td style="text-align:center; white-space:nowrap;">
+        <button class="btn btn-ghost btn-sm" onclick="loadFromHistory('${e.id}')" title="Cargar">📂</button>
+        <button class="btn btn-ghost btn-sm" onclick="exportSingleFromHistory('${e.id}')" title="Exportar JSON">📤</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteFromHistory('${e.id}')" title="Eliminar">🗑</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function exportSingleFromHistory(id) {
+  const h = getHistory();
+  const entry = h.find(e => e.id === id);
+  if (!entry) { showToast('❌ No se encontró la tasación'); return; }
+  const data = entry.data;
+  const cliente = (data.cliente_nombre || 'tasacion').replace(/\s+/g, '_');
+  const calle = (data.inmueble_calle || 'inmueble').replace(/\s+/g, '_');
+  const filename = `Tasacion_${calle}_${cliente}.tasacion.json`;
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('📤 JSON exportado');
+}
+
+function exportHistory() {
+  const h = getHistory();
+  if (h.length === 0) { showToast('❌ No hay tasaciones en el historial'); return; }
+  const filename = `Historial_Tasaciones_${new Date().toISOString().slice(0,10)}.tasacion.history.json`;
+  const blob = new Blob([JSON.stringify(h, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('📤 Historial exportado');
+}
+
+function importHistory(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (!Array.isArray(imported) || imported.length === 0 || !imported[0].id) {
+        showToast('❌ El archivo no contiene un historial válido');
+        return;
+      }
+      let h = getHistory();
+      const existingIds = new Set(h.map(x => x.id));
+      let added = 0;
+      imported.forEach(item => {
+        if (!existingIds.has(item.id)) {
+          h.push(item);
+          existingIds.add(item.id);
+          added++;
+        }
+      });
+      setHistory(h);
+      renderHistory();
+      showToast(`📥 ${added} tasaciones importadas (${imported.length - added} duplicadas omitidas)`);
+    } catch(err) {
+      showToast('❌ Error al leer el archivo: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function escHtml(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ══════════════════════════════════════════════════════════
+// EXPORT / IMPORT DATA (JSON)
+// ══════════════════════════════════════════════════════════
+function exportData() {
+  const data = gatherData();
+  const cliente = (data.cliente_nombre || 'tasacion').replace(/\s+/g, '_');
+  const calle = (data.inmueble_calle || 'inmueble').replace(/\s+/g, '_');
+  const filename = `Tasacion_${calle}_${cliente}.tasacion.json`;
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('📤 Datos exportados como JSON');
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.cliente_nombre && !data.inmueble_calle) {
+        showToast('❌ El archivo no contiene datos válidos de tasación');
+        return;
+      }
+      applyData(data);
+      showToast('📥 Datos importados correctamente');
+    } catch(err) {
+      showToast('❌ Error al leer el archivo: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// ══════════════════════════════════════════════════════════
+// PDF DOWNLOAD via html2pdf
+// ══════════════════════════════════════════════════════════
+async function downloadPDF() {
+  const btn    = document.getElementById('btn-download-pdf');
+  const status = document.getElementById('pdf-status');
+  btn.disabled = true;
+  btn.textContent = '⏳ Preparando...';
+  status.textContent = 'Capturando mapa...';
+
+  if (!window.html2pdf) {
+    await new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+      s.onload = resolve; s.onerror = () => reject(new Error('No se pudo cargar html2pdf'));
+      document.head.appendChild(s);
+    });
+  }
+
+  renderPreview();
+  await ensureLeaflet();
+  await new Promise(r => setTimeout(r, 2000));
+  status.textContent = 'Generando PDF...';
+
+  const element = document.getElementById('pdf-preview');
+  const d        = gatherData();
+  const cliente  = (d.cliente_nombre || 'tasacion').replace(/\s+/g,'_');
+  const calle    = (d.inmueble_calle || 'inmueble').replace(/\s+/g,'_');
+  const filename = `Tasacion_${calle}_${cliente}.pdf`;
+
+  try {
+    await html2pdf().set({
+      margin:      10,
+      filename,
+      html2canvas: { scale: 2, useCORS: true },
+      jsPDF:       { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    }).from(element).save();
+    status.textContent = '✅ PDF descargado';
+    saveToHistorySilent();
+    setTimeout(() => {
+      status.textContent = '📤 Exportando datos...';
+      exportData();
+      setTimeout(() => status.textContent = '', 3000);
+    }, 500);
+  } catch(e) {
+    status.textContent = '❌ Error: ' + e.message;
+  }
+  btn.disabled = false;
+  btn.textContent = '⬇ Descargar PDF';
+}
+
+// ══════════════════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ══════════════════════════════════════════════════════════
+// AUTO-SAVE on change
+// ══════════════════════════════════════════════════════════
+document.addEventListener('input', () => {
+  clearTimeout(window._saveTimer);
+  window._saveTimer = setTimeout(saveData, 1500);
+});
+
+// ══════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  renderHistoryBadge();
+  if (!loadSaved()) loadExample();
+  setTimeout(() => {
+    const addr = buildAddress();
+    if (addr) {
+      document.getElementById('geo-input').value = addr;
+      updateAssist();
+    }
+  }, 500);
+});
+</script>
+</body>
+</html>
