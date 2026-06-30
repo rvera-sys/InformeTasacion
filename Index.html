@@ -342,9 +342,9 @@
   .pdf-header-meta .ref { font-size: 10px; opacity: .8; max-width: 75%; line-height: 1.4; }
   .pdf-header-meta .date { font-size: 10px; opacity: .7; text-align: right; white-space: nowrap; }
 
-  .pdf-body { padding: 14px 28px 18px; }
+  .pdf-body { padding: 14px 28px 18px; word-wrap: break-word; overflow-wrap: break-word; }
 
-  .pdf-section { margin-bottom: 10px; }
+  .pdf-section { margin-bottom: 10px; page-break-inside: avoid; }
   .pdf-section-title {
     font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px;
     color: var(--navy-mid);
@@ -355,7 +355,7 @@
   .pdf-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; font-size: 11px; }
   .pdf-kv { display: flex; gap: 6px; }
   .pdf-kv .k { color: var(--muted); min-width: 120px; font-size: 10px; }
-  .pdf-kv .v { font-weight: 600; }
+  .pdf-kv .v { font-weight: 600; word-wrap: break-word; overflow-wrap: break-word; }
 
   .pdf-sup-row { display: flex; gap: 0; border: 1px solid var(--border); border-radius: 5px; overflow: hidden; margin-top: 3px; }
   .pdf-sup-cell { flex: 1; text-align: center; padding: 6px 4px; border-right: 1px solid var(--border); }
@@ -508,11 +508,12 @@
   @media print {
     header, .tabs-bar, #tab-form, .header-actions, .btn,
     .alert, #print-bar { display: none !important; }
-    body { background: white; }
+    body { background: white; -webkit-print-color-adjust: exact; print-color-adjust: exact; color-adjust: exact; }
     main { padding: 0; max-width: 100%; }
     .tab-panel { display: none !important; }
     #tab-preview { display: block !important; }
-    #pdf-preview { box-shadow: none; max-width: 100%; }
+    #pdf-preview { box-shadow: none; max-width: 100%; -webkit-print-color-adjust: exact; print-color-adjust: exact; color-adjust: exact; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
   }
 
   @media (max-width: 700px) {
@@ -923,6 +924,10 @@ f) Estado de Mantenimiento y posibilidad de refacción.</textarea>
     </button>
     <button class="btn btn-ghost" onclick="window.print()">🖨 Imprimir</button>
     <button class="btn btn-ghost" onclick="switchTab('form')">← Volver a editar</button>
+    <label style="display:flex; align-items:center; gap:5px; font-size:12px; color:var(--navy); cursor:pointer; margin-left:8px; user-select:none;">
+      <input type="checkbox" id="chk-show-map" checked onchange="renderPreview()" style="accent-color:var(--primary);">
+      Mostrar mapa
+    </label>
     <span id="pdf-status" style="font-size:12px; color:#6b7590; margin-left:4px;"></span>
   </div>
 
@@ -1007,20 +1012,10 @@ async function switchTab(name) {
 }
 
 async function captureMapThenRender() {
-  window._mapCanvasDataUrl = null;
   const mapDiv = document.getElementById('leaflet-map');
 
-  // If we have coordinates, pre-load static map URL as reliable fallback for PDF
   if (_mapLat !== null && _mapLon !== null) {
-    const staticUrl = `https://staticmap.openstreetmap.de/staticmap.php?center=${_mapLat},${_mapLon}&zoom=16&size=700x350&maptype=mapnik&markers=${_mapLat},${_mapLon},red-pushpin`;
-    window._mapStaticUrl = staticUrl;
-
-    // Pre-load the static image into cache so html2pdf can capture it
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.src = staticUrl;
-
-    // Try html2canvas if map is visible in DOM
+    // Try html2canvas if map div is visible in DOM (form tab active)
     if (mapDiv && mapDiv.style.display !== 'none') {
       if (!window.html2canvas) {
         await new Promise((res, rej) => {
@@ -1032,16 +1027,44 @@ async function captureMapThenRender() {
       }
       try {
         _leafletMap && _leafletMap.invalidateSize();
-        await new Promise(r => setTimeout(r, 1200));
+        await new Promise(r => setTimeout(r, 1500));
         const canvas = await html2canvas(mapDiv, {
           useCORS: true, allowTaint: true, scale: 2, logging: false
         });
         window._mapCanvasDataUrl = canvas.toDataURL('image/jpeg', 0.92);
-      } catch(e) { /* fallback to static map */ }
+      } catch(e) { console.warn('html2canvas failed:', e); }
     }
-  } else {
-    window._mapStaticUrl = null;
   }
+}
+
+function renderPdfMap(container, lat, lon) {
+  if (!lat || !lon) return;
+  if (!window.L) return;
+  container.style.height = '260px';
+  container.style.borderRadius = '6px';
+  container.style.overflow = 'hidden';
+  const pdfMap = L.map(container, {
+    zoomControl: false,
+    attributionControl: false,
+    dragging: false,
+    scrollWheelZoom: false,
+    doubleClickZoom: false,
+    touchZoom: false,
+    keyboard: false
+  }).setView([lat, lon], 16);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: ''
+  }).addTo(pdfMap);
+  L.marker([lat, lon]).addTo(pdfMap);
+  return new Promise(resolve => {
+    let tilesLoaded = 0;
+    const onTileLoad = () => {
+      tilesLoaded++;
+      if (tilesLoaded >= 4) { resolve(); }
+    };
+    pdfMap.on('tilesloaded', onTileLoad);
+    setTimeout(resolve, 5000);
+  });
 }
 
 function showPreview() { switchTab('preview'); }
@@ -1493,15 +1516,7 @@ function renderPreview() {
           La propiedad evaluada se encuentra ubicada con frente a la calle <strong>${esc(dir) || '—'}</strong>.
         </p>
         ${d.inmueble_entorno ? maybeP(d.inmueble_entorno) : ''}
-        ${(()=>{
-          const imgData = window._mapCanvasDataUrl || window._mapStaticUrl;
-          if (imgData) {
-            return `<div style="margin-top:6px; border-radius:6px; overflow:hidden; border:1px solid #dde3ee;">
-              <img src="${imgData}" style="width:100%; display:block;" alt="Mapa de ubicación">
-            </div>`;
-          }
-          return '';
-        })()}
+        ${(document.getElementById('chk-show-map')?.checked && _mapLat && _mapLon) ? `<div id="pdf-map-container" style="margin-top:6px; border-radius:6px; overflow:hidden; border:1px solid #dde3ee; height:260px;"></div>` : ''}
       </div>
 
       ${maybeSection('Análisis de la zona',
@@ -1616,6 +1631,13 @@ function renderPreview() {
 
     </div>
   `;
+
+  if (document.getElementById('chk-show-map')?.checked && _mapLat && _mapLon) {
+    const mapContainer = document.getElementById('pdf-map-container');
+    if (mapContainer && window.L) {
+      renderPdfMap(mapContainer, _mapLat, _mapLon);
+    }
+  }
 }
 
 // ══════════════════════════════════════════════════════════
@@ -1738,10 +1760,6 @@ async function ensureLeaflet() {
 
 async function updateMapWithCoords(lat, lon, label) {
   _mapLat = lat; _mapLon = lon;
-  const staticUrl = `https://staticmap.openstreetmap.de/staticmap.php?center=${lat},${lon}&zoom=16&size=700x350&maptype=mapnik&markers=${lat},${lon},red-pushpin`;
-  window._mapStaticUrl = staticUrl;
-  // Preload image for PDF capture
-  (new Image()).src = staticUrl;
 
   await ensureLeaflet();
 
@@ -2069,7 +2087,6 @@ async function downloadPDF() {
   btn.textContent = '⏳ Preparando...';
   status.textContent = 'Capturando mapa...';
 
-  // Load html2pdf
   if (!window.html2pdf) {
     await new Promise((resolve, reject) => {
       const s = document.createElement('script');
@@ -2079,30 +2096,24 @@ async function downloadPDF() {
     });
   }
 
-  // Re-capture map and re-render to make sure image is fresh
-  await captureMapThenRender();
   renderPreview();
-  // Give the browser a tick to render the static map image
-  await new Promise(r => setTimeout(r, 300));
+  await ensureLeaflet();
+  await new Promise(r => setTimeout(r, 2000));
   status.textContent = 'Generando PDF...';
 
-  const element  = document.getElementById('pdf-preview');
+  const element = document.getElementById('pdf-preview');
   const d        = gatherData();
   const cliente  = (d.cliente_nombre || 'tasacion').replace(/\s+/g,'_');
   const calle    = (d.inmueble_calle || 'inmueble').replace(/\s+/g,'_');
   const filename = `Tasacion_${calle}_${cliente}.pdf`;
 
-  const opt = {
-    margin:      [8, 8, 8, 8],
-    filename,
-    image:       { type: 'jpeg', quality: 0.97 },
-    html2canvas: { scale: 2, useCORS: true, letterRendering: true },
-    jsPDF:       { unit: 'mm', format: 'a4', orientation: 'portrait' },
-    pagebreak:   { mode: ['avoid-all', 'css', 'legacy'] }
-  };
-
   try {
-    await html2pdf().set(opt).from(element).save();
+    await html2pdf().set({
+      margin:      10,
+      filename,
+      html2canvas: { scale: 2, useCORS: true },
+      jsPDF:       { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    }).from(element).save();
     status.textContent = '✅ PDF descargado';
     saveToHistorySilent();
     setTimeout(() => {
